@@ -12,13 +12,13 @@
 ```
 parent/
 ├── roomkit-visio/    # this repo
-└── livekit-sip/      # https://github.com/suitenumerique/livekit-sip @ branch sip-video
+└── livekit-sip/      # https://github.com/suitenumerique/livekit-sip @ branch sip-video-v2
 ```
 
 Clone:
 
 ```sh
-git clone -b sip-video https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
+git clone -b sip-video-v2 https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
 ```
 
 Override the path with `LIVEKIT_SIP_SRC` (per-command or in `.env`):
