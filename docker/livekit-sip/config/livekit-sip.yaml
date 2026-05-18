@@ -1,0 +1,66 @@
+port: 5080
+log_level: debug
+
+redis:
+  address: localhost:16379
+
+livekit:
+api_key: devkey
+api_secret: secret
+ws_url: "ws://localhost:7880"
+insecure: true
+
+sip_port: 5080
+# advertised_ip is set from the SIP_EXTERNAL_ADDR env var in compose.yml.
+rtp_port: 30001-30100
+pin_required: false
+
+pprof_port: 6060
+prometheus_port: 9101
+health_port: 8081
+use_external_ip: false
+
+logging:
+  level: info
+
+# --- video / audio media ---
+
+# Default audio language for transcription / detection hints.
+audio_language: "fr"
+
+# Outbound video composition sent back to the SIP endpoint.
+# Uncomment to override resolution or enable NVIDIA hardware encode.
+# video:
+#   width: 1920
+#   height: 1080
+#   nvidia: false
+
+# GStreamer pipeline debugging.
+# dump_dot writes .dot pipeline graphs into dump_dir inside the container.
+# Mount ./gst-dots:/tmp/gst-dots in compose.yml to retrieve them on the host.
+gst:
+  dump_dot: false
+  dump_dir: "/tmp/gst-dots"
+  debug: "*:3,sipbin:4,videodecoder:1,audioresample:1"
+
+# Codec selection for tracks livekit-sip publishes into the LiveKit room.
+# publish_codecs:
+#   camera: "video/VP9"
+#   microphone: "audio/opus"
+#   screenshare: "video/VP9"
+#   screenshareaudio: "audio/opus"
+
+# Cap on the number of remote participants whose video is composited back to the SIP endpoint.
+# max_active_participants: 6
+
+sip:
+  trunks:
+    - name: "kamailio-trunk"
+      max_concurrent_calls: 10
+      call_rate_limit: 10
+
+  dispatch_rules:
+    - name: "default"
+      trunk: "kamailio-trunk"
+      rule: ".*"
+      auto_accept: true
