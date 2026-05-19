@@ -26,7 +26,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 parent/
 ├── meet/             # https://github.com/suitenumerique/meet
 ├── roomkit-visio/    # this repo
-└── livekit-sip/      # https://github.com/suitenumerique/livekit-sip @ branch sip-video
+└── livekit-sip/      # https://github.com/suitenumerique/livekit-sip @ branch sip-video-v2
 ```
 
 ```sh
