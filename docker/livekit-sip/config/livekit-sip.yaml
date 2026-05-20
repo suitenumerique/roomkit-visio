@@ -52,15 +52,3 @@ gst:
 
 # Cap on the number of remote participants whose video is composited back to the SIP endpoint.
 # max_active_participants: 6
-
-sip:
-  trunks:
-    - name: "kamailio-trunk"
-      max_concurrent_calls: 10
-      call_rate_limit: 10
-
-  dispatch_rules:
-    - name: "default"
-      trunk: "kamailio-trunk"
-      rule: ".*"
-      auto_accept: true
