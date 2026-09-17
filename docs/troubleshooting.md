@@ -28,18 +28,19 @@ docker compose rm -fs kamailio rtpengine livekit-sip kamailio-cisco \
 ## One-way audio
 
 ```sh
-docker compose exec rtpengine rtpengine-ctl ng list
+echo "list sessions all" | nc -q 1 127.0.0.1 9900
 ```
 
 Confirm `MY_IP_ADDR` matches the host LAN IP (`make show`), rtpengine advertises it via `--interface`, and the RTP range isn't filtered upstream (`sudo iptables -L -n -v`).
 
 ## "no free RTP port"
 
-Widen the range in three places together:
+Widen the range in two places together:
 
 - `docker/rtpengine/rtpengine.conf` → `port-min` / `port-max`
 - `docker/livekit-sip/config/livekit-sip.yaml` → `rtp_port`
-- `compose.yml` → rtpengine `ports:` block
+
+Keep the two ranges disjoint: rtpengine drops media looping back into its own range.
 
 ## Postgres tables missing after first boot
 

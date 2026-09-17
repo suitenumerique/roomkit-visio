@@ -1,11 +1,11 @@
 # livekit-sip (local build)
 
-`compose.yml` runs `image: livekit-sip:local`, built by `make sip-build` from `$LIVEKIT_SIP_SRC`.
+`compose.yml` runs `image: livekit-sip:local`, built by `make sip-build` from `$LIVEKIT_SIP_SRC` on top of `$LIVEKIT_SIP_BASE`.
 
 ## Build prerequisites
 
-- GStreamer **1.28.1** (build + runtime, inside the image).
-- Go **1.25.0**, `pkg-config`, `libopus-dev`, `libopusfile-dev`, `libsoxr-dev`.
+- A published `lasuite/livekit-sip` image of the `-gst` variant (default `lasuite/livekit-sip:1.0.1-sip-video-gst`). It ships GStreamer **1.28** under `/opt/gst-1.28`, headers and pkg-config files included, so GStreamer is never rebuilt.
+- Everything else (Go **1.25**, `pkg-config`, `libopus-dev`, `libopusfile-dev`, `libsoxr-dev`, `zlib1g-dev`, `libunwind-dev`) is installed inside the build stage.
 
 ## Source layout
 
@@ -21,10 +21,11 @@ Clone:
 git clone -b sip-video-v2 https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
 ```
 
-Override the path with `LIVEKIT_SIP_SRC` (per-command or in `.env`):
+Override the path with `LIVEKIT_SIP_SRC` and the base image with `LIVEKIT_SIP_BASE`:
 
 ```sh
 LIVEKIT_SIP_SRC=path/to/livekit-sip make sip-build
+LIVEKIT_SIP_BASE=lasuite/livekit-sip:sip-video-v2-gst make sip-build
 ```
 
 ## Workflow
@@ -41,19 +42,20 @@ make logs SVC=livekit-sip
 
 | Target | Action |
 | --- | --- |
-| `make sip-build` | `docker build -f $LIVEKIT_SIP_SRC/build/sip/Dockerfile -t livekit-sip:local $LIVEKIT_SIP_SRC` |
+| `make sip-build` | `docker build -f docker/livekit-sip/Dockerfile --build-arg BASE=$LIVEKIT_SIP_BASE -t livekit-sip:local $LIVEKIT_SIP_SRC` |
 | `make sip-rebuild` | `make sip-build` + `docker compose up -d --force-recreate livekit-sip` |
 
 ## Build internals
 
 ```
 docker build \
-  -f $LIVEKIT_SIP_SRC/build/sip/Dockerfile \
+  -f docker/livekit-sip/Dockerfile \
+  --build-arg BASE=$LIVEKIT_SIP_BASE \
   -t livekit-sip:local \
   $LIVEKIT_SIP_SRC
 ```
 
-Two-stage Go build: compiles `cmd/livekit-sip/main.go` against `pkg/`, `res/`, `version/`, then ships the binary in a Go runtime base. Builder installs `pkg-config libopus-dev libopusfile-dev libsoxr-dev`; runtime installs `libopus0 libopusfile0 libsoxr0`.
+`docker/livekit-sip/Dockerfile` mirrors the `builder` stage of livekit-sip's `build/sip/Dockerfile`: it compiles `cmd/livekit-sip` against `/opt/gst-1.28` of the base image (`PKG_CONFIG_PATH=/opt/gst-1.28/lib/pkgconfig`, RPATH `/opt/gst-1.28/lib`), checks the RPATH with `readelf`, then copies the binary over the one of the base image. Go module and build caches are BuildKit cache mounts, so rebuilds only recompile what changed. livekit-sip's own `build/sip/Dockerfile` needs a `gst` build context holding the GStreamer deb and is not used here.
 
 ## GStreamer pipeline dumps
 

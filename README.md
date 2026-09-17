@@ -30,7 +30,7 @@ parent/
 ```
 
 ```sh
-git clone -b sip-video https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
+git clone -b sip-video-v2 https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
 ```
 
 Defaults: `MEET_CERTS=../meet/certs`, `LIVEKIT_SIP_SRC=../livekit-sip`. Override per-command or in `.env`.
