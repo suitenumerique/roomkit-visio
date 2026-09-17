@@ -1,19 +1,12 @@
-port: 5080
-log_level: debug
-
 redis:
   address: localhost:16379
 
-livekit:
 api_key: devkey
 api_secret: secret
 ws_url: "ws://localhost:7880"
-insecure: true
 
 sip_port: 5080
-# advertised_ip is set from the SIP_EXTERNAL_ADDR env var in compose.yml.
-rtp_port: 30001-30100
-pin_required: false
+rtp_port: 20101-20200
 
 pprof_port: 6060
 prometheus_port: 9101
@@ -23,10 +16,17 @@ use_external_ip: false
 logging:
   level: info
 
-# --- video / audio media ---
+# Language of the voice prompts and screens: "en" or "fr".
+lang: fr
 
-# Default audio language for transcription / detection hints.
-audio_language: "fr"
+# Meet roomkit API called with the PIN before joining the room.
+# auth_token is Meet's ROOMKIT_SERVER_TO_SERVER_API_TOKEN.
+meet:
+  join_url: "http://localhost:8071/api/v1.0/roomkit/join/"
+  auth_token: "ThisIsAnExampleKeyForDevPurposeOnly"
+  timeout: 5s
+
+# --- video / audio media ---
 
 # Outbound video composition sent back to the SIP endpoint.
 # Uncomment to override resolution or enable NVIDIA hardware encode.
@@ -42,6 +42,7 @@ gst:
   dump_dot: false
   dump_dir: "/tmp/gst-dots"
   debug: "*:3,sipbin:4,videodecoder:1,audioresample:1"
+  dedup_logs: true
 
 # Codec selection for tracks livekit-sip publishes into the LiveKit room.
 # publish_codecs:

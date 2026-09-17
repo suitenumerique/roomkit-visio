@@ -16,8 +16,8 @@
 | 5080 | udp + tcp | livekit-sip SIP |
 | 9101 | tcp | livekit-sip prometheus |
 | 22222 | udp | rtpengine NG |
+| 20101-20200 | udp | livekit-sip RTP |
 | 20301-20400 | udp | rtpengine RTP |
-| 30001-30100 | udp | livekit-sip RTP |
 | 25432 | tcp | postgres-kamailio |
 | 9102 | tcp | rtpengine-exporter (monitoring) |
 | 9103 | tcp | kamailio-exporter (monitoring) |
@@ -30,7 +30,7 @@
 The host IP appears in SIP/SDP in three places, all driven by `MY_IP_ADDR` (from `.env`):
 
 - `MY_IP_ADDR` env on kamailio → SIP Via and Contact headers.
-- `--interface=${MY_IP_ADDR}` on rtpengine's command line → SDP `c=` and `m=` for the device leg.
+- `--interface=pub/${MY_IP_ADDR}` and `--interface=int/${MY_IP_ADDR}` on rtpengine's command line → SDP `c=` and `m=` for the device leg (`pub`) and the livekit-sip leg (`int`). Kamailio picks them with `direction=pub direction=int`.
 - `external_ip` column in the postgres `rtpengine` table → seeded from `${MY_IP_ADDR}` on first boot.
 
 After changing `MY_IP_ADDR`, run `make destroy && make start` to re-seed postgres.
