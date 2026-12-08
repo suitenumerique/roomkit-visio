@@ -25,13 +25,17 @@ make reload
 
 ## Logs / debug
 
+`kamcmd` has to target the BINRPC TCP socket (`MY_IP_ADDR:2049`), the only control socket kamailio opens:
+
 ```sh
 docker compose logs -f kamailio
-docker compose exec kamailio kamcmd core.uptime
-docker compose exec kamailio kamcmd dispatcher.list
-docker compose exec kamailio kamcmd rtpengine.show all
-docker compose exec kamailio kamcmd permissions.addressDump
+make dispatcher
+make rtpengine-show
+docker compose exec kamailio sh -c 'kamcmd -s tcp:$MY_IP_ADDR:$CTL_BINRPC core.uptime'
+docker compose exec kamailio sh -c 'kamcmd -s tcp:$MY_IP_ADDR:$CTL_BINRPC permissions.addressDump'
 ```
+
+JSONRPC over HTTP is also available: `curl -X POST http://localhost:8090/jsonrpc -d '{"jsonrpc":"2.0","id":1,"method":"core.uptime"}'`.
 
 ## TLS
 

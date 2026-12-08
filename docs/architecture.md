@@ -91,7 +91,7 @@
 
 1. SIP endpoints send RTP/SRTP (audio in G.711/G.722, video in H.264, screenshare via BFCP) to rtpengine.
 2. RTCP/SRTCP flows bidirectionally for stream health, lip-sync, and packet-loss reporting.
-3. rtpengine relays both media and control to livekit-sip (`${MY_IP_ADDR}:30001-30100/udp`).
+3. rtpengine relays both media and control to livekit-sip (`${MY_IP_ADDR}:20101-20200/udp`).
 4. livekit-sip GStreamer pipelines:
    - **RTCP**: on packet loss, emits PLI / FIR back to the SIP endpoint to force a keyframe.
    - **Audio**: separates, transcodes to Opus, hands off to WebRTC.

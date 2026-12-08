@@ -35,7 +35,8 @@ services:
     entrypoint: rtpengine
     command: >
       --config-file=/etc/rtpengine/rtpengine.conf
-      --interface=${MY_IP_ADDR:-192.168.0.10}
+      --interface=pub/${MY_IP_ADDR:-192.168.0.10}
+      --interface=int/${MY_IP_ADDR:-192.168.0.10}
       --foreground --log-stderr
     volumes:
       - ./docker/rtpengine/rtpengine.conf:/etc/rtpengine/rtpengine.conf:ro
@@ -45,16 +46,13 @@ services:
   livekit-sip:
     # Built locally from $LIVEKIT_SIP_SRC via `make sip-build`.
     image: livekit-sip:local
-    environment:
-      SIP_LISTEN: "udp:0.0.0.0:5080,tcp:0.0.0.0:5080"
-      SIP_EXTERNAL_ADDR: ${MY_IP_ADDR:-192.168.0.10}
     volumes:
       - ./docker/livekit-sip/config/livekit-sip.yaml:/sip/config.yaml
       - ./gst-dots:/tmp/gst-dots
     network_mode: host
 
   kamailio:
-    image: ghcr.io/kamailio/kamailio:6.0.3-focal
+    image: ghcr.io/kamailio/kamailio:6.0.6-trixie
     environment:
       MY_IP_ADDR: ${MY_IP_ADDR:-192.168.0.10}
       SIP_REALM: ${MY_IP_ADDR:-192.168.0.10}

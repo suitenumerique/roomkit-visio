@@ -1,7 +1,7 @@
 # roomkit-visio — SIP infrastructure for the meet platform
 #
 # Common dev commands:
-#   make bootstrap        first-time setup: .env + TLS certs + image pull
+#   make bootstrap        first-time setup: .env + TLS certs + livekit-sip build + image pull
 #   make start            bring up the SIP stack (no monitoring)
 #   make start-all        bring up SIP stack + prometheus/grafana/loki/promtail/exporters
 #   make stop             stop containers (keep state)
@@ -40,6 +40,11 @@ MEET_CERTS    ?= ../meet/certs
 # livekit-sip source. Override with: LIVEKIT_SIP_SRC=/your/path make sip-build
 LIVEKIT_SIP_SRC       ?= ../livekit-sip
 LIVEKIT_SIP_LOCAL_TAG := livekit-sip:local
+# Published image providing GStreamer under /opt/gst-1.28, headers included.
+LIVEKIT_SIP_BASE      ?= lasuite/livekit-sip:1.0.1-sip-video-gst
+
+# kamcmd through kamailio's BINRPC TCP socket, run inside the container.
+KAMCMD        := $(COMPOSE) exec kamailio sh -c 'kamcmd -s tcp:$$MY_IP_ADDR:$$CTL_BINRPC "$$@"' kamcmd
 
 # ============================================================
 # Targets
@@ -145,7 +150,7 @@ logs: ## follow logs; pass SVC=name to scope (e.g. make logs SVC=kamailio)
 .PHONY: logs
 
 ports: ## list host ports owned by roomkit-visio containers
-	@ss -tunlp 2>/dev/null | grep -E ':5060|:5061|:5080|:25432|:20301|:9190|:3001|:3100' || true
+	@ss -tunlp 2>/dev/null | grep -E ':(5060|5061|5080|2049|8090|9101|22222|25432|9190|3001|3100)\s' || true
 .PHONY: ports
 
 # ---- ops shortcuts ----
@@ -163,11 +168,11 @@ reload: ## kamcmd permissions.addressReload + dispatcher.reload
 .PHONY: reload
 
 dispatcher: ## show kamailio dispatcher destinations
-	@$(COMPOSE) exec kamailio kamcmd dispatcher.list
+	@$(KAMCMD) dispatcher.list
 .PHONY: dispatcher
 
 rtpengine-show: ## show kamailio's view of rtpengine peers
-	@$(COMPOSE) exec kamailio kamcmd rtpengine.show all
+	@$(KAMCMD) rtpengine.show all
 .PHONY: rtpengine-show
 
 # ---- GStreamer pipeline dumps ----
@@ -178,15 +183,17 @@ gst-clear: ## delete every .dot in ./gst-dots/
 
 # ---- livekit-sip build ----
 
-sip-build: ## docker-build livekit-sip:local from $LIVEKIT_SIP_SRC (default: ../livekit-sip)
-	@if [ ! -f "$(LIVEKIT_SIP_SRC)/build/sip/Dockerfile" ]; then \
-	  echo "ERROR: $(LIVEKIT_SIP_SRC)/build/sip/Dockerfile not found"; \
+sip-build: ## docker-build livekit-sip:local from $LIVEKIT_SIP_SRC (default: ../livekit-sip) on top of $LIVEKIT_SIP_BASE
+	@if [ ! -f "$(LIVEKIT_SIP_SRC)/cmd/livekit-sip/main.go" ]; then \
+	  echo "ERROR: $(LIVEKIT_SIP_SRC) is not a livekit-sip checkout"; \
 	  echo "Set LIVEKIT_SIP_SRC=/path/to/livekit-sip to override."; \
 	  exit 1; \
 	fi
-	@echo -e "$(BOLD)Building $(LIVEKIT_SIP_LOCAL_TAG) from $(LIVEKIT_SIP_SRC)$(RESET)"
-	@docker build -f "$(LIVEKIT_SIP_SRC)/build/sip/Dockerfile" \
+	@echo -e "$(BOLD)Building $(LIVEKIT_SIP_LOCAL_TAG) from $(LIVEKIT_SIP_SRC) on $(LIVEKIT_SIP_BASE)$(RESET)"
+	@docker build -f docker/livekit-sip/Dockerfile \
+	  --build-arg "BASE=$(LIVEKIT_SIP_BASE)" \
 	  -t "$(LIVEKIT_SIP_LOCAL_TAG)" "$(LIVEKIT_SIP_SRC)"
+	@docker run --rm --entrypoint livekit-sip "$(LIVEKIT_SIP_LOCAL_TAG)" --version
 .PHONY: sip-build
 
 sip-rebuild: ## rebuild livekit-sip:local and force-recreate the running container

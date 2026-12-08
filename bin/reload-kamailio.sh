@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-docker compose exec kamailio kamcmd permissions.addressReload
-docker compose exec kamailio kamcmd dispatcher.reload
+kamcmd() {
+    docker compose exec kamailio sh -c 'kamcmd -s tcp:$MY_IP_ADDR:$CTL_BINRPC "$@"' kamcmd "$@"
+}
+
+kamcmd permissions.addressReload
+kamcmd dispatcher.reload
 echo "Reloaded address + dispatcher."

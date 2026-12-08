@@ -18,7 +18,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 - Linux host with Docker.
 - A meet compose project on the same host (provides `livekit:7880` and `redis:16379` on localhost).
-- Free host ports: `5060/udp+tcp`, `5061/tcp`, `5080/udp+tcp`, `2049/tcp`, `9101/tcp`, `22222/udp`, `20301-20400/udp`, `30001-30100/udp`, `25432/tcp`. With `make start-all`: also `3001/tcp`, `9190/tcp`, `3100/tcp`.
+- Free host ports: `5060/udp+tcp`, `5061/tcp`, `5080/udp+tcp`, `2049/tcp`, `9101/tcp`, `22222/udp`, `20101-20200/udp`, `20301-20400/udp`, `25432/tcp`. With `make start-all`: also `3001/tcp`, `9190/tcp`, `3100/tcp`.
 
 ## Recommended layout
 
@@ -30,7 +30,7 @@ parent/
 ```
 
 ```sh
-git clone -b sip-video https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
+git clone -b sip-video-v2 https://github.com/suitenumerique/livekit-sip.git ../livekit-sip
 ```
 
 Defaults: `MEET_CERTS=../meet/certs`, `LIVEKIT_SIP_SRC=../livekit-sip`. Override per-command or in `.env`.
